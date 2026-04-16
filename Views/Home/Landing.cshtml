@@ -1,0 +1,44 @@
+@model IReadOnlyCollection<Article>
+@{
+    ViewData["Title"] = "Published News";
+    var latestArticle = Model.FirstOrDefault();
+    var recentArticles = latestArticle is null ? Model : Model.Where(article => article.Title != latestArticle.Title).ToList();
+}
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">Newsroom CMS</p>
+        <h1>Publish faster with separate admin and writer privileges.</h1>
+        <p class="lede">This MVC starter includes JWT-based access control, editorial review, and public news pages for articles and announcements.</p>
+    </div>
+</section>
+
+@if (latestArticle is not null)
+{
+    <section class="panel featured">
+        <p class="tag">Latest Article</p>
+        <h2>@latestArticle.Title</h2>
+        <p class="lede">Latest update from @latestArticle.AuthorName</p>
+        <div class="meta">
+            <span>@latestArticle.AuthorName</span>
+            <span>Created @latestArticle.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+            <span>Updated @latestArticle.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+        </div>
+        <a asp-controller="Home" asp-action="Article" asp-route-title="@latestArticle.Title" class="button">Read article</a>
+    </section>
+}
+
+<section class="grid">
+    @foreach (var article in recentArticles)
+    {
+        <article class="card">
+            <h3>@article.Title</h3>
+            <p class="lede">Updated by @article.AuthorName</p>
+            <div class="meta">
+                <span>@article.AuthorName</span>
+                <span>@article.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+            </div>
+            <a asp-controller="Home" asp-action="Article" asp-route-title="@article.Title">Open article</a>
+        </article>
+    }
+</section>

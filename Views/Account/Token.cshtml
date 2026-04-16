@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "JWT Token";
+}
+
+<section class="panel">
+    <h1>JWT token</h1>
+    <p>This token is also stored in the `cms_access_token` HTTP-only cookie so MVC authorization can use it automatically.</p>
+    <textarea class="token-box" readonly>@ViewBag.Token</textarea>
+</section>

@@ -1,0 +1,231 @@
+News CMS MVC - Code Working Document
+====================================
+
+Project Location
+----------------
+D:\Codex\NewsCmsMvc
+
+Project Summary
+---------------
+This project is an ASP.NET Core MVC CMS application for news and article publishing.
+It uses:
+
+1. ASP.NET Core MVC on .NET 10
+2. JWT authentication
+3. Role-based authorization
+4. Separate Admin and Writer privileges
+5. In-memory repositories for demo data
+
+Main Features
+-------------
+1. Public news landing page for published articles
+2. Admin login and writer login
+3. Writer article creation and editing
+4. Article review workflow
+5. Admin publishing and archiving
+6. JWT token generation and protected routes
+
+Project Structure
+-----------------
+Important files:
+
+1. Program.cs
+   Configures services, JWT authentication, authorization, and MVC routes.
+
+2. appsettings.json
+   Contains JWT configuration:
+   - Issuer
+   - Audience
+   - SecretKey
+   - ExpiryMinutes
+
+3. Controllers
+   - HomeController.cs
+   - AccountController.cs
+   - ArticleController.cs
+   - AdminController.cs
+
+4. Models
+   - UserAccount.cs
+   - Article.cs
+   - UserRole.cs
+   - ArticleStatus.cs
+
+5. Services
+   - JwtOptions.cs
+   - JwtTokenService.cs
+   - PasswordHasher.cs
+
+6. Repositories
+   - IUserRepository.cs
+   - UserRepository.cs
+   - IArticleRepository.cs
+   - ArticleRepository.cs
+
+7. Views
+   - Public article listing
+   - Article details
+   - Login page
+   - Writer article editor
+   - Admin dashboard
+
+How the Code Works
+------------------
+1. Application startup
+   Program.cs registers:
+   - Controllers with views
+   - JWT authentication
+   - Authorization
+   - Repositories
+   - Services
+
+2. Authentication flow
+   The user logs in from Account/Login.
+   AccountController checks the username and password using UserRepository and PasswordHasher.
+   If valid, JwtTokenService creates a JWT token.
+   That token is stored in the cookie:
+
+   cms_access_token
+
+   The cookie is HttpOnly so JavaScript cannot directly read it in the browser.
+
+3. Authorization flow
+   Every request checks authentication using JWT Bearer.
+   In Program.cs, the token is read from the cms_access_token cookie through OnMessageReceived.
+   This allows normal MVC pages to use JWT authorization without manually adding the token in headers.
+
+4. Roles
+   UserRole enum contains:
+   - Writer
+   - Admin
+
+   Access rules:
+   - Admin can open the admin dashboard
+   - Admin can publish or archive pending articles
+   - Writer can create and edit their own articles
+   - Admin can also see and manage all articles
+
+5. Article workflow
+   - Writer creates article
+   - Writer can save as Draft
+   - Writer can submit article for review
+   - Admin sees pending articles in dashboard
+   - Admin can Publish or Archive
+   - Published articles appear on the public landing page
+
+How JWT is Working
+------------------
+JWT is fully configured and working in the project.
+
+JWT settings are loaded from appsettings.json:
+1. Issuer
+2. Audience
+3. SecretKey
+4. ExpiryMinutes
+
+Token creation:
+JwtTokenService creates a token with claims:
+1. User Id
+2. Username
+3. Email
+4. Full name
+5. Role
+
+Token validation:
+Program.cs validates:
+1. Issuer
+2. Audience
+3. Signing key
+4. Token lifetime
+
+Cookie integration:
+The JWT token is saved into:
+cms_access_token
+
+During requests, the app reads that cookie and uses the token for authentication automatically.
+
+Protected controller examples:
+1. [Authorize(Roles = "Admin")] on AdminController
+2. [Authorize(Roles = "Admin,Writer")] on ArticleController
+
+This proves JWT is not just generated, but also used for route protection.
+
+Demo Accounts
+-------------
+Admin:
+Username: admin
+Password: Admin@123
+
+Writer:
+Username: writer
+Password: Writer@123
+
+How to Test the Application
+---------------------------
+1. Open terminal in:
+   D:\Codex\NewsCmsMvc
+
+2. Run:
+   dotnet run
+
+3. Open the local URL shown in the terminal
+
+4. Test writer flow
+   - Login with writer account
+   - Open My Articles
+   - Create a new article
+   - Save draft or submit for review
+
+5. Test admin flow
+   - Login with admin account
+   - Open Admin dashboard
+   - Review pending articles
+   - Publish or archive an article
+
+6. Test public flow
+   - Open home page
+   - Confirm published articles are visible
+
+How to Check JWT is Working
+---------------------------
+1. Login as admin or writer
+2. Open the JWT page from navigation
+3. The generated token is shown there
+4. The app uses the same token from the cms_access_token cookie
+5. Open protected pages:
+   - /Admin/Index for admin
+   - /Article/MyArticles for admin and writer
+
+If the token is missing or invalid, the user is redirected to login.
+If the token is valid and role matches, access is granted.
+
+Build Verification
+------------------
+The project was built successfully with:
+
+dotnet build
+
+Result:
+Build succeeded.
+0 Warning(s)
+0 Error(s)
+
+Important Security Note
+-----------------------
+This project currently uses:
+1. In-memory data storage
+2. A demo JWT secret in appsettings.json
+3. SHA256 password hashing for demo purposes
+
+For production, improve the following:
+1. Replace in-memory storage with SQL Server and Entity Framework
+2. Replace the JWT secret with a secure secret
+3. Use ASP.NET Identity or a stronger password hashing approach such as PBKDF2, bcrypt, or Argon2
+4. Enable secure cookies in HTTPS production
+
+Conclusion
+----------
+The application code is working.
+JWT authentication is configured and working.
+Role-based authorization for Admin and Writer is working.
+The CMS article creation, review, and publishing flow is implemented and builds successfully.

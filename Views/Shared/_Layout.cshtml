@@ -1,0 +1,48 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - News CMS</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/NewsCmsMvc.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a asp-controller="Home" asp-action="Index" class="brand">News CMS</a>
+            <nav class="nav">
+                <a asp-controller="Home" asp-action="Index">Published News</a>
+                @if (User.Identity?.IsAuthenticated ?? false)
+                {
+                    <a asp-controller="Article" asp-action="MyArticles">My Articles</a>
+                    @if (User.IsInRole(UserRole.Admin.ToString()))
+                    {
+                        <a asp-controller="Admin" asp-action="Index">Admin</a>
+                    }
+                    <a asp-controller="Account" asp-action="Token">JWT</a>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="inline-form">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="link-button">Logout</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Login</a>
+                    <a asp-controller="Account" asp-action="Register">Register</a>
+                }
+            </nav>
+        </div>
+    </header>
+    <main class="container page">
+        @if (TempData["Message"] is string message)
+        {
+            <div class="notice">@message</div>
+        }
+        @RenderBody()
+    </main>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

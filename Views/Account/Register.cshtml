@@ -1,0 +1,57 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<section class="panel auth-panel">
+    <h1>Register</h1>
+    <p>Create a writer account request. An admin must approve it before you can sign in.</p>
+
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+    <form asp-action="Register" method="post" class="form-grid">
+        @Html.AntiForgeryToken()
+
+        <label>
+            Full name
+            <input asp-for="FullName" />
+            <span asp-validation-for="FullName" class="validation"></span>
+        </label>
+
+        <label>
+            Username
+            <input asp-for="Username" />
+            <span asp-validation-for="Username" class="validation"></span>
+        </label>
+
+        <label>
+            Email
+            <input asp-for="Email" />
+            <span asp-validation-for="Email" class="validation"></span>
+        </label>
+
+        <label>
+            Phone number
+            <input asp-for="PhoneNumber" />
+            <span asp-validation-for="PhoneNumber" class="validation"></span>
+        </label>
+
+        <label>
+            Password
+            <input asp-for="Password" />
+            <span asp-validation-for="Password" class="validation"></span>
+        </label>
+
+        <label>
+            Confirm password
+            <input asp-for="ConfirmPassword" />
+            <span asp-validation-for="ConfirmPassword" class="validation"></span>
+        </label>
+
+        <button type="submit" class="button">Send approval request</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

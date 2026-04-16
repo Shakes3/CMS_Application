@@ -1,0 +1,29 @@
+@model IReadOnlyCollection<Article>
+@{
+    ViewData["Title"] = "My Articles";
+}
+
+<section class="stack-header">
+    <div>
+        <p class="eyebrow">Writer workspace</p>
+        <h1>Manage articles</h1>
+    </div>
+    <a asp-action="Create" class="button">New article</a>
+</section>
+
+<section class="grid">
+    @foreach (var article in Model)
+    {
+        <article class="card">
+            <h3>@article.Title</h3>
+            <div class="meta">
+                <span>@article.AuthorName</span>
+                <span>Modified @article.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+            </div>
+            <div class="card-actions">
+                <a asp-controller="Home" asp-action="Article" asp-route-title="@article.Title">Preview</a>
+                <a asp-action="Edit" asp-route-title="@article.Title">Edit</a>
+            </div>
+        </article>
+    }
+</section>

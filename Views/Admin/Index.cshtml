@@ -1,0 +1,124 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<section class="stack-header">
+    <div>
+        <p class="eyebrow">Administration</p>
+        <h1>Roles, approvals, and publishing</h1>
+    </div>
+</section>
+
+<section class="dashboard-grid">
+    <div class="panel">
+        <h2>User roles</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Phone</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Last Login</th>
+                    <th>Change role</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>@user.FullName</td>
+                        <td>@user.Username</td>
+                        <td>@user.PhoneNumber</td>
+                        <td>@user.Role</td>
+                        <td>@user.Status</td>
+                        <td>@(user.LastLoginUtc?.ToLocalTime().ToString("dd MMM yyyy HH:mm") ?? "Never")</td>
+                        <td>
+                            <form asp-action="UpdateRole" method="post" class="role-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="username" value="@user.Username" />
+                                <select name="role">
+                                    @foreach (var role in Enum.GetValues<UserRole>())
+                                    {
+                                        if (role == user.Role)
+                                        {
+                                            <option value="@role" selected>@role</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@role">@role</option>
+                                        }
+                                    }
+                                </select>
+                                <button type="submit">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <h2>Pending registration requests</h2>
+        @if (!Model.PendingRegistrationRequests.Any())
+        {
+            <p>No user approval requests right now.</p>
+        }
+        else
+        {
+            @foreach (var user in Model.PendingRegistrationRequests)
+            {
+                <div class="review-card">
+                    <h3>@user.FullName</h3>
+                    <p>@user.Email</p>
+                    <div class="meta">
+                        <span>@user.Username</span>
+                        <span>Requested role: @user.Role</span>
+                        <span>Phone: @user.PhoneNumber</span>
+                        <span>Status: @user.Status</span>
+                    </div>
+                    <div class="card-actions">
+                        <form asp-action="ApproveUser" method="post" class="inline-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="username" value="@user.Username" />
+                            <button type="submit">Approve</button>
+                        </form>
+                        <form asp-action="RejectUser" method="post" class="inline-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="username" value="@user.Username" />
+                            <button type="submit">Reject</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="panel">
+        <h2>Recent articles</h2>
+        @if (!Model.RecentArticles.Any())
+        {
+            <p>No articles found right now.</p>
+        }
+        else
+        {
+            @foreach (var article in Model.RecentArticles)
+            {
+                <div class="review-card">
+                    <h3>@article.Title</h3>
+                    <div class="meta">
+                        <span>@article.AuthorName</span>
+                        <span>Created @article.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                        <span>Modified @article.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+                    </div>
+                    <div class="card-actions">
+                        <a asp-controller="Home" asp-action="Article" asp-route-title="@article.Title">Open article</a>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>

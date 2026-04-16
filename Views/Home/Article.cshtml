@@ -1,0 +1,16 @@
+@model Article
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<article class="panel article">
+    <h1>@Model.Title</h1>
+    <div class="meta">
+        <span>Last updated by @Model.AuthorName</span>
+        <span>Created @Model.CreatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+        <span>Updated @Model.UpdatedAtUtc.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+    </div>
+    <div class="content-body">
+        <p>@Model.Content</p>
+    </div>
+</article>

@@ -1,0 +1,32 @@
+@model ArticleEditorViewModel
+@{
+    ViewData["Title"] = !string.IsNullOrWhiteSpace(Model.OriginalTitle) ? "Edit Article" : "Create Article";
+}
+
+<section class="panel">
+    <h1>@ViewData["Title"]</h1>
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+    <form asp-action="@(!string.IsNullOrWhiteSpace(Model.OriginalTitle) ? "Edit" : "Create")" method="post" class="form-grid">
+        @Html.AntiForgeryToken()
+        <input asp-for="OriginalTitle" type="hidden" />
+
+        <label>
+            Article header
+            <input asp-for="Title" />
+            <span asp-validation-for="Title" class="validation"></span>
+        </label>
+
+        <label>
+            Article body
+            <textarea asp-for="Content" rows="10"></textarea>
+            <span asp-validation-for="Content" class="validation"></span>
+        </label>
+
+        <button type="submit" class="button">Save article</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

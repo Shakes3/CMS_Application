@@ -1,0 +1,46 @@
+﻿@{
+@model IReadOnlyCollection<Article>
+@{
+    ViewData["Title"] = "Published News";
+    var featured = Model.FirstOrDefault(article => article.IsFeatured);
+    var recentArticles = featured is null ? Model : Model.Where(article => article.Id != featured.Id).ToList();
+}
+
+<section class="hero">
+    <div>
+        <p class="eyebrow">Newsroom CMS</p>
+        <h1>Publish faster with separate admin and writer privileges.</h1>
+        <p class="lede">This MVC starter includes JWT-based access control, editorial review, and public news pages for articles and announcements.</p>
+    </div>
+</section>
+
+@if (featured is not null)
+{
+    <section class="panel featured">
+        <p class="tag">Featured</p>
+        <h2>@featured.Title</h2>
+        <p>@featured.Summary</p>
+        <div class="meta">
+            <span>@featured.Category</span>
+            <span>@featured.AuthorName</span>
+            <span>@featured.PublishedAtUtc?.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+        </div>
+        <a asp-controller="Home" asp-action="Article" asp-route-id="@featured.Id" class="button">Read story</a>
+    </section>
+}
+
+<section class="grid">
+    @foreach (var article in recentArticles)
+    {
+        <article class="card">
+            <p class="tag">@article.Category</p>
+            <h3>@article.Title</h3>
+            <p>@article.Summary</p>
+            <div class="meta">
+                <span>@article.AuthorName</span>
+                <span>@article.PublishedAtUtc?.ToLocalTime().ToString("dd MMM yyyy HH:mm")</span>
+            </div>
+            <a asp-controller="Home" asp-action="Article" asp-route-id="@article.Id">Open article</a>
+        </article>
+    }
+</section>
